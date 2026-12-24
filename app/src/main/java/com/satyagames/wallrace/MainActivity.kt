@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -101,7 +104,13 @@ private fun WallRaceApp() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("SATYA GAMES", color = Cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text("WALL RACE", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black)
+            Text("NEON RUSH COIN", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Black)
+            Image(
+                painter = painterResource(R.drawable.neon_rush_coin_logo),
+                contentDescription = "NEON RUSH COIN game logo",
+                modifier = Modifier.size(112.dp),
+                contentScale = ContentScale.Fit
+            )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Stat("SCORE", score.toString())
