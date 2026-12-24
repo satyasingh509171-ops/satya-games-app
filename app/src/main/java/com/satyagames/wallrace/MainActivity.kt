@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,7 +64,7 @@ private fun WallRaceApp() {
         while (started && !ended) {
             delay(32)
             tick++
-            if (tick % 42 == 0) {
+            if (tick % 42 == 0 && obstacles.size < 8) {
                 obstacles.add(Obstacle(Random.nextInt(3), -30f, Random.nextFloat() < 0.28f))
             }
             val speed = (5f + level * 0.35f).coerceAtMost(12f)
@@ -120,13 +121,16 @@ private fun WallRaceApp() {
                     }
             ) {
                 val laneWidth = size.width / 3f
+                // Draw each lane divider in one call instead of dozens of per-frame segments.
+                val laneDash = PathEffect.dashPathEffect(floatArrayOf(22f, 20f))
                 for (i in 1..2) {
-                    var y = 0f
-                    while (y < size.height) {
-                        drawLine(Color(0xFF244765), Offset(laneWidth * i, y),
-                            Offset(laneWidth * i, y + 22f), 3f)
-                        y += 42f
-                    }
+                    drawLine(
+                        color = Color(0xFF244765),
+                        start = Offset(laneWidth * i, 0f),
+                        end = Offset(laneWidth * i, size.height),
+                        strokeWidth = 3f,
+                        pathEffect = laneDash
+                    )
                 }
                 obstacles.forEach { item ->
                     val center = Offset(laneWidth * (item.lane + 0.5f), item.y)
