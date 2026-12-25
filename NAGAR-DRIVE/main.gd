@@ -255,6 +255,9 @@ func _add_touch_button(layer: CanvasLayer, caption: String, action: String, top_
 	button.add_theme_font_size_override("font_size", 22 if caption.length() < 3 else 16)
 	button.modulate = Color(1, 1, 1, 0.82)
 	button.custom_minimum_size = Vector2(90, 90)
+	# Pin controls to the bottom edge so negative Y offsets place them ON screen.
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
 	if from_right:
 		button.anchor_left = 1.0
 		button.anchor_right = 1.0
