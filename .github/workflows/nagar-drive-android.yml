@@ -1,0 +1,37 @@
+name: Build NAGAR DRIVE Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "NAGAR-DRIVE/**"
+      - ".github/workflows/nagar-drive-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Prepare output folder
+        run: mkdir -p NAGAR-DRIVE/build
+
+      - name: Export Android APK with Godot
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/project" \
+            -w /project \
+            barichello/godot-ci:4.4.1 \
+            godot --headless --path NAGAR-DRIVE --export-debug Android /project/NAGAR-DRIVE/build/NAGAR-DRIVE.apk
+
+      - name: Upload NAGAR DRIVE APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NAGAR-DRIVE-Android-APK
+          path: NAGAR-DRIVE/build/NAGAR-DRIVE.apk
+          if-no-files-found: error
+          retention-days: 14
