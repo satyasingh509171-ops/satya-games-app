@@ -20,7 +20,7 @@ The early browser demo includes a 16:9 driving view, a test-city scene, selectab
 - Planned vehicle types: hatchbacks, sedans, SUVs, sports cars, supercars and Indian cars.
 
 ## Honest build status
-The Android touch controls and APK export workflow have been committed, but the workflow still needs to complete successfully before an APK is available. The current Godot scene is still a greybox city with a placeholder car; realistic vehicle models, detailed city assets, traffic AI, sound, full missions and race systems remain future development work.
+The Android touch controls and APK export workflow have been committed, but the workflow still needs to complete successfully before an APK is available. The Godot scene now has a more detailed procedural placeholder car (body, cabin, wheels and lights), building facades with window details, sidewalks, street lamps, trees, moving placeholder traffic, generated engine-tone audio, Android touch buttons and ground collision. These are original primitive-based prototype assets, not production-quality realistic vehicle models or a finished open-world city. Traffic AI, authored 3D assets, collision-aware traffic, polished sound design, full missions and race systems remain future development work.
 
 ## Open in Godot
 1. Open Godot 4.x.
