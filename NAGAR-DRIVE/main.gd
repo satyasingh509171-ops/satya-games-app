@@ -91,6 +91,14 @@ func _cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, color
 
 func _build_city() -> void:
 	_box(self, Vector3(260, 0.5, 260), Vector3(0, -0.3, 0), Color(0.20, 0.34, 0.22))
+	var ground_body := StaticBody3D.new()
+	ground_body.position = Vector3(0, -0.3, 0)
+	var ground_shape := CollisionShape3D.new()
+	var ground_box := BoxShape3D.new()
+	ground_box.size = Vector3(260, 0.5, 260)
+	ground_shape.shape = ground_box
+	ground_body.add_child(ground_shape)
+	add_child(ground_body)
 	# Main crossing, sidewalks and lane markings.
 	_box(self, Vector3(260, 0.14, 22), Vector3(0, 0.02, 0), Color(0.10, 0.11, 0.13))
 	_box(self, Vector3(22, 0.15, 260), Vector3(0, 0.03, 0), Color(0.10, 0.11, 0.13))
