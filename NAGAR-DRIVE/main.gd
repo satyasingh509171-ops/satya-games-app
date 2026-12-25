@@ -1,10 +1,11 @@
 extends Node3D
 
-# Procedural greybox city + simple arcade driving prototype.
-# Replace primitive meshes with original 3D assets as production progresses.
+# Procedural greybox city + arcade driving prototype.
+# Original 3D vehicle and environment assets can replace these primitives later.
 
 var car: CharacterBody3D
 var speed := 0.0
+var speed_label: Label
 const MAX_SPEED := 34.0
 const ACCEL := 18.0
 const BRAKE := 28.0
@@ -29,6 +30,8 @@ func _physics_process(delta: float) -> void:
 	car.velocity.z = forward.z * speed
 	car.velocity.y -= 24.0 * delta
 	car.move_and_slide()
+	if speed_label:
+		speed_label.text = "NAGAR DRIVE  |  SATYA GAMES\nSPEED  %03d KM/H" % int(absf(speed) * 3.6)
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -59,13 +62,11 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInst
 
 func _build_city() -> void:
 	_box(self, Vector3(220, 0.4, 220), Vector3(0, -0.25, 0), Color(0.20, 0.34, 0.22))
-	# Main crossing roads and lane markings.
 	_box(self, Vector3(220, 0.12, 18), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.15))
 	_box(self, Vector3(18, 0.13, 220), Vector3(0, 0.03, 0), Color(0.12, 0.13, 0.15))
 	for i in range(-9, 10):
 		_box(self, Vector3(5, 0.03, 0.22), Vector3(i * 11, 0.11, 0), Color(0.92, 0.86, 0.62))
 		_box(self, Vector3(0.22, 0.03, 5), Vector3(0, 0.12, i * 11), Color(0.92, 0.86, 0.62))
-	# Two visual districts: warm low-rise Indian blocks and glassy modern towers.
 	for x in range(-4, 5):
 		for z in range(-4, 5):
 			if absf(x) < 2 or absf(z) < 2:
@@ -98,9 +99,47 @@ func _build_car() -> void:
 func _add_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var label := Label.new()
-	label.text = "NAGAR DRIVE  |  SATYA GAMES\nWASD / Arrow Keys: Drive    |    Prototype"
-	label.position = Vector2(24, 20)
-	label.add_theme_font_size_override("font_size", 22)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	layer.add_child(label)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(20, 18)
+	panel.custom_minimum_size = Vector2(300, 74)
+	layer.add_child(panel)
+	speed_label = Label.new()
+	speed_label.text = "NAGAR DRIVE  |  SATYA GAMES\nSPEED  000 KM/H"
+	speed_label.add_theme_font_size_override("font_size", 19)
+	speed_label.add_theme_color_override("font_color", Color.WHITE)
+	panel.add_child(speed_label)
+
+	# Large touch targets for landscape Android screens.
+	_add_touch_button(layer, "◀", "ui_left", Vector2(28, -126), Vector2(118, -28), false)
+	_add_touch_button(layer, "▶", "ui_right", Vector2(154, -126), Vector2(244, -28), false)
+	_add_touch_button(layer, "BRAKE", "ui_down", Vector2(-238, -126), Vector2(-132, -28), true)
+	_add_touch_button(layer, "DRIVE", "ui_up", Vector2(-118, -126), Vector2(-20, -28), true)
+
+func _add_touch_button(layer: CanvasLayer, caption: String, action: String, top_left: Vector2, bottom_right: Vector2, from_right: bool) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 22 if caption.length() < 3 else 16)
+	button.modulate = Color(1, 1, 1, 0.82)
+	button.custom_minimum_size = Vector2(90, 90)
+	if from_right:
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+		button.offset_left = top_left.x
+		button.offset_top = top_left.y
+		button.offset_right = bottom_right.x
+		button.offset_bottom = bottom_right.y
+	else:
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
+		button.offset_left = top_left.x
+		button.offset_top = top_left.y
+		button.offset_right = bottom_right.x
+		button.offset_bottom = bottom_right.y
+	layer.add_child(button)
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
+	button.mouse_exited.connect(func():
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
+	)
