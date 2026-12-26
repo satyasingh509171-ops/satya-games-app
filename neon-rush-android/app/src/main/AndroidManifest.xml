@@ -8,10 +8,10 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <!-- Google sample App ID: test ads only. Replace only after guardian verifies the AdMob app ID. -->
+        <!-- AdMob App ID supplied by the parent/guardian-managed account. Ad unit IDs remain Google test IDs during development. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-4964763808256973~5357056736" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
