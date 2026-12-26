@@ -10,6 +10,8 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.LinearLayout
+import android.widget.FrameLayout
+import android.widget.TextView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -23,6 +25,7 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var banner: AdView? = null
+    private var bannerStatus: TextView? = null
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
 
@@ -54,13 +57,40 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
 
+        val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+        val bannerSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp)
+        val bannerHeightPx = bannerSize.getHeightInPixels(this)
+        val bannerContainer = FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.rgb(18, 30, 48))
+        }
         banner = AdView(this).apply {
             adUnitId = TEST_BANNER
-            val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
-            setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this@MainActivity, widthDp))
+            setAdSize(bannerSize)
+            adListener = object : com.google.android.gms.ads.AdListener() {
+                override fun onAdLoaded() {
+                    bannerStatus?.visibility = ViewGroup.GONE
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    bannerStatus?.text = "Test banner unavailable — check internet / AdMob setup"
+                    bannerStatus?.visibility = ViewGroup.VISIBLE
+                    android.util.Log.e("NEON_RUSH_ADS", "Banner failed: $error")
+                }
+            }
         }
-        root.addView(banner, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        bannerStatus = TextView(this).apply {
+            text = "Loading test banner…"
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = 12f
+            gravity = Gravity.CENTER
+        }
+        bannerContainer.addView(banner, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        bannerContainer.addView(bannerStatus, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        root.addView(bannerContainer, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, bannerHeightPx
         ))
         setContentView(root)
 
